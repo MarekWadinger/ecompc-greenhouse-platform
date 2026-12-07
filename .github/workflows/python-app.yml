@@ -27,26 +27,24 @@ jobs:
       - uses: actions/checkout@main
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@main
+      - name: Set up uv with Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v10
         with:
           python-version: ${{ matrix.python-version }}
-          cache: "pip" # caching pip dependencies
+          enable-cache: true
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip setuptools
-          pip install flake8 pytest pytest-cov
-          pip install .
+        # The project is a uv project, not a pip-installable package: sync from uv.lock.
+        run: uv sync --locked --python ${{ matrix.python-version }}
       - name: Lint with flake8
         run: |
+          # Skip .venv, which uv sync creates inside the checkout.
           # stop the build if there are Python syntax errors or undefined names
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          uv run --with flake8 flake8 . --extend-exclude=.venv --count --select=E9,F63,F7,F82 --show-source --statistics
           # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+          uv run --with flake8 flake8 . --extend-exclude=.venv --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
       - name: Test with pytest
-        run: |
-          # Configurations in pytest.ini and reports/.coveragerc
-          pytest .
+        # pytest addopts in pyproject.toml need pytest-cov, which no dependency group provides.
+        run: uv run --with pytest-cov pytest .
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@main
         with:
