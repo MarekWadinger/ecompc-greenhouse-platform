@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
       - name: Set up uv with Python ${{ matrix.python-version }}
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2 # no floating major tags after v7
         with:
           python-version: ${{ matrix.python-version }}
           enable-cache: true
